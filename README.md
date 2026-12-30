@@ -24,6 +24,7 @@ contract: `SPEC.md`. Evidence per stage is in `EVIDENCE/ST1.md` to `EVIDENCE/ST5
 
 ```bash
 ontologygate term confirm <name> <term-id>          # certify a term in terms/<name>.yaml
+ontologygate term draft --from-schema <sqlite-file> [--name <name>]   # ask a local model for term drafts
 ontologygate check-answer --session <id> --text <file>
 ```
 
@@ -37,9 +38,12 @@ Environment (all optional, defaults in brackets):
 | `SINN_FACTS_URL`, `SINN_FACTS_TOKEN`, `SINN_FACTS_TIMEOUT_S` [`2`] | facts reader |
 | `SINN_EVIDENCE_MAX_BYTES` [`8192`] | limit for evidence JSON in the audit row |
 | `SINN_ANSWER_MIN` [`100`] | smallest number the answer check looks at |
+| `SINN_DRAFT_URL`, `SINN_DRAFT_MODEL`, `SINN_DRAFT_TOKEN`, `SINN_DRAFT_TIMEOUT_S` [`60`] | OpenAI-compatible endpoint for term drafts; outside loopback `https` and a token are required |
 
-Auto Ontology is not connected: there is no `ao` server, no draft command, and no
-`SINN_AO_*` setting. Drafts are written by hand to `terms/entwuerfe/`.
+Auto Ontology is not connected: there is no `ao` server and no `SINN_AO_*` setting.
+`term draft --from-schema` reads a SQLite file read-only (tables, columns, types, at most
+five numeric samples per column), asks the model for term proposals and writes them to
+`terms/entwuerfe/` with an empty `certified_by`/`certified_at`. Drafts are never terms.
 
 ## Development
 

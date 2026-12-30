@@ -1,6 +1,6 @@
 # SPEC: OntologyGate — Sinnschicht vor dem Werkzeug-Gate
 
-Status: Vorschlag, nicht freigegeben. Gebaut: ST1 bis ST5 (EVIDENCE/ST1.md bis ST5.md); offen: Freigabe, ST6, R15-Anker-Test, Flake.
+Status: Vorschlag, nicht freigegeben. Gebaut: ST1 bis ST6 (EVIDENCE/ST1.md bis ST6.md); offen: Freigabe, R15-Anker-Test, Flake.
 Revision: 12 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
 
 Prüfung: Runde 1 auf Revision 1, Bericht `SPEC-2026-12-30-fassung1.md` (7 Major, 6 Nit);
