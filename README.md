@@ -18,13 +18,12 @@ contract: `SPEC.md`. Evidence per stage is in `EVIDENCE/ST1.md` to `EVIDENCE/ST5
 | Answer check | `src/ontologygate/antwort.py` | `check-answer` compares numbers in an answer against the evidence of the session |
 | Facts reader | `src/ontologygate/fakten.py` | Reads state values from a system of record over HTTP with a bearer token |
 | Approval page | `../ToolGateHouse/src/toolgatehouse/approval.py` | Shows terms (term, term name, definition, source, hash prefix) and the evidence of the latest session |
-| Drafts | `src/ontologygate/entwurf.py` | `term draft --from-antwort` writes drafts to `terms/entwuerfe/`; only `term confirm` on a moved file makes a term |
+| Drafts | `../ToolGateHouse/src/toolgatehouse/terms.py` | A draft written by hand to `terms/entwuerfe/` is never a term; only `term confirm` on a file moved to `terms/` certifies it |
 
 ## Commands
 
 ```bash
 ontologygate term confirm <name> <term-id>          # certify a term in terms/<name>.yaml
-ontologygate term draft --from-antwort <file>       # ask Auto Ontology for drafts (needs SINN_AO_URL, SINN_AO_TOKEN)
 ontologygate check-answer --session <id> --text <file>
 ```
 
@@ -38,7 +37,9 @@ Environment (all optional, defaults in brackets):
 | `SINN_FACTS_URL`, `SINN_FACTS_TOKEN`, `SINN_FACTS_TIMEOUT_S` [`2`] | facts reader |
 | `SINN_EVIDENCE_MAX_BYTES` [`8192`] | limit for evidence JSON in the audit row |
 | `SINN_ANSWER_MIN` [`100`] | smallest number the answer check looks at |
-| `SINN_AO_URL`, `SINN_AO_TOKEN`, `SINN_AO_TIMEOUT_S` [`300`] | Auto Ontology |
+
+Auto Ontology is not connected: there is no `ao` server, no draft command, and no
+`SINN_AO_*` setting. Drafts are written by hand to `terms/entwuerfe/`.
 
 ## Development
 

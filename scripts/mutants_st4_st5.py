@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FAKTEN = ROOT / "src" / "ontologygate" / "fakten.py"
 SEITE = ROOT.parent / "ToolGateHouse" / "src" / "toolgatehouse" / "approval.py"
-ENTWURF = ROOT / "src" / "ontologygate" / "entwurf.py"
+ENTWURF = ROOT / "src" / "ontologygate" / "fakten.py"
 TERMS = ROOT.parent / "ToolGateHouse" / "src" / "toolgatehouse" / "terms.py"
 
 MUTANTEN: list[tuple[str, Path, str, str, list[str]]] = [
@@ -36,18 +36,11 @@ MUTANTEN: list[tuple[str, Path, str, str, list[str]]] = [
         ["tests/test_st4_freigabe_fakten.py"],
     ),
     (
-        "Entwurf traegt Zertifizierung",
-        ENTWURF,
-        '                "certified_by": "",\n',
-        '                "certified_by": "ao",\n',
-        ["tests/test_st5_ao_entwurf.py"],
-    ),
-    (
         "confirm nimmt Pfadnamen an",
         TERMS,
         '    if "/" in name or "\\\\" in name or name.startswith("."):\n        raise TermsError(',
         "    if False:\n        raise TermsError(",
-        ["tests/test_st5_ao_entwurf.py", "tests/test_st1_terms.py"],
+        ["tests/test_st5_entwurf.py", "tests/test_st1_terms.py"],
     ),
 ]
 

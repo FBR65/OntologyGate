@@ -1,7 +1,7 @@
 # SPEC: OntologyGate — Sinnschicht vor dem Werkzeug-Gate
 
 Status: Vorschlag, nicht freigegeben. Gebaut: ST1 bis ST5 (EVIDENCE/ST1.md bis ST5.md); offen: Freigabe, R15-Anker-Test, Flake.
-Revision: 9 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
+Revision: 10 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
 
 Prüfung: Runde 1 auf Revision 1, Bericht `SPEC-2026-12-30-fassung1.md` (7 Major, 6 Nit);
 eingearbeitet in Revision 2. Runde 2 auf Revision 3, Bericht `SPEC-2026-12-30-fassung3.md`
@@ -59,7 +59,7 @@ eine Policy-Datei mit Hashes und eine Begriffsliste ohne Hash.
 | Z3 | Ein Werkzeug liefert Belege statt nur Text. Der Kern schreibt sie in die Kette. |
 | Z4 | Eine Antwortprüfung meldet Zahlen ohne Beleg. |
 | Z5 | Die Freigabeseite zeigt Definition, Quelle und Beleg, damit ein Mensch mit Beweis freigibt. |
-| Z6 | Auto Ontology lässt sich als Lesewerkzeug hinter dem Gate betreiben. Entwürfe werden nie ohne Mensch zu Termen. |
+| Z6 | Entwürfe von Hand werden nie ohne Mensch zu Termen. |
 | Z7 | Ohne Terme ruft der Kern keinen Sinnprüfer, und ein solcher Aufruf verhält sich im Prüfentscheid wie Revision 23. Der Basis-Testbestand bleibt bis auf Tests grün, die Rückgabeform oder Zeilenzahl je Aufruf prüfen; diese werden in ST1 gelistet und angepasst. |
 
 ## 3. Nicht-Ziele
@@ -68,10 +68,10 @@ eine Policy-Datei mit Hashes und eine Begriffsliste ohne Hash.
 |---|---|---|
 | NZ1 | Keine Fachregeln und keine Ontologie in dieser Fassung. | Der Zuschnitt ist die Mechanik der Verbindung. Ein Payment-Regelwerk wie im Artikel hat 14 SHACL-Regeln über 23 Methoden und 17 Länder; das ist ein eigener Auftrag mit eigenem Betreiberwissen. |
 | NZ2 | Kein Reasoner und kein SHACL-Lauf im Kern. | Der Kern nutzt nur die Standardbibliothek und importiert weder `audit` noch `httpx` (Q2, Abschnitt 7.8 und 7.3). Eine zweite Regelsprache im Kern wäre eine neue Angriffsfläche und wäre nicht ohne Fachmodell prüfbar. |
-| NZ3 | Keine automatische Zertifizierung. | Ein Entwurf aus einem Modell oder aus Auto Ontology ist Fremdinhalt; nur `term confirm` durch einen Menschen zählt (Q1, §"Stage one"). |
+| NZ3 | Keine automatische Zertifizierung. | Ein Entwurf aus einem Modell ist Fremdinhalt; nur `term confirm` durch einen Menschen zählt (Q1, §"Stage one"). |
 | NZ4 | Keine Sandbox und kein Betrieb des System of Record. | Die Basis begrenzt Aufrufe, nicht die Rechte der Werkzeugserver (Q2, Abschnitt 3). Der Faktenleser liest nur. |
 | NZ5 | Die Antwortprüfung blockiert keine Antwort. | Sie ist laut Artikel eine Heuristik und erkennt keine richtige Zahl mit falscher Beschriftung (Q1, §"Limits to know"). |
-| NZ6 | Keine Ontologie-Entwürfe aus Schema und Abfragehistorie in dieser Fassung. | Das ist Auto Ontology selbst (Q1, §"Stage one"); diese Spec bindet es an, baut es nicht. |
+| NZ6 | Keine Ontologie-Entwürfe aus Schema und Abfragehistorie in dieser Fassung. | Das ist Auto Ontology selbst (Q1, §"Stage one"); diese Spec baut es nicht, und eine Anbindung gibt es nicht (E6). |
 
 ## 4. Begriffe
 
@@ -98,7 +98,7 @@ eine Policy-Datei mit Hashes und eine Begriffsliste ohne Hash.
 | A2 | Der Betreiber kann Termdateien auf dem Gateway-Rechner bearbeiten und bestätigen. | Ein Verwaltungsweg wäre eigener Umfang und eine zweite Angriffsfläche (Q2, Abschnitt 3). |
 | A3 | Der Sinnprüfer wird als Modul in den Proxyprozess geladen und ist Python-Code des Betreibers (E5). | Ein eigener Dienst ist möglich; er kostet einen Start, ein Token und eine Ausfallart. |
 | A4 | Die Werkzeuge liefern Belege im Format aus R12. | Ohne Belege läuft der Aufruf wie in Revision 23; die Antwortprüfung meldet jede Zahl. |
-| A5 | Auto Ontology ist per MCP erreichbar und nur lesend angebunden (Q1, §"Using it, and securing it"). | Die Anbindung entfällt; Terme werden von Hand gepflegt (ALT5 bleibt). |
+| A5 | Auto Ontology ist per MCP erreichbar und nur lesend angebunden (Q1, §"Using it, and securing it"). | Die Anbindung entfällt, weil es den Dienst nie geben wird (E6); Terme werden von Hand gepflegt (ALT5 bleibt). |
 | A6 | Der Aufrufer meldet die Antwort selbst an `check-answer`. | Die Antwortprüfung bleibt ein Werkzeug in der Hand des Betreibers, kein Automatismus. |
 
 ## 6. Alternativen
@@ -313,9 +313,9 @@ Aufrufe, die der Proxy oder der Wirtsprozess einhängt (Q2, Abschnitt 7.8 und 7.
 
 | ID | Anforderung |
 |---|---|
-| R24 | Auto Ontology wird als MCP-Server `ao` in `servers.yaml` eingetragen, mit `transport: http` und `url`. Die Policy bestätigt nur die Lesewerkzeuge (im Artikel `ask`), nie einen Schreibweg. Erkennung, Manifest und Bestätigung laufen wie bei jedem Server. |
-| R25 | `ontologygate term draft --from-antwort <datei>` braucht `SINN_AO_URL` und `SINN_AO_TOKEN`; fehlt eines davon, endet der Befehl mit Exitcode 2 und deutscher Meldung. Er schreibt Entwürfe nach `terms/entwuerfe/<name>.yaml`, mit leeren Feldern `certified_by` und `certified_at`. Eine Datei unter `terms/entwuerfe/` gilt nie als Term. Erst `term confirm` auf einer verschobenen Datei unter `terms/` setzt die Zertifizierung. |
-| R26 | Eine vom Modell oder von Auto Ontology erzeugte Definition ist ein Entwurf. Sie wird nur durch `term confirm` ein Term; `term confirm` liest keine Datei aus `terms/entwuerfe/`. |
+| R24 | Auto Ontology wird nicht angebunden. In `servers.yaml` steht kein Server `ao` auf Auto Ontology, es gibt keinen Sonderweg in Erkennung, Manifest oder Policy. Lesewerkzeuge anderer Server laufen wie in der Basis. |
+| R25 | Es gibt keinen Befehl, der Terme oder Entwürfe erzeugt; `term draft` und die Schlüssel `SINN_AO_URL`, `SINN_AO_TOKEN`, `SINN_AO_TIMEOUT_S` entfallen (E6). Ein Entwurf von Hand liegt in `terms/entwuerfe/<name>.yaml` mit leeren Feldern `certified_by` und `certified_at`. Eine Datei unter `terms/entwuerfe/` gilt nie als Term. Erst `term confirm` auf einer nach `terms/` verschobenen Datei setzt die Zertifizierung. |
+| R26 | Eine vom Modell erzeugte Definition ist ein Entwurf. Sie wird nur durch `term confirm` ein Term; `term confirm` liest keine Datei aus `terms/entwuerfe/` und weist Namen mit Pfadanteil ab. |
 
 ### 9.8 Betrieb und Grenzen
 
@@ -337,9 +337,6 @@ Aufrufe, die der Proxy oder der Wirtsprozess einhängt (Q2, Abschnitt 7.8 und 7.
 | K5 | `SINN_FACTS_TIMEOUT_S` | `2` | Zeitlimit des Faktenlesers in Sekunden, ganze Zahl ab 1 |
 | K6 | `SINN_EVIDENCE_MAX_BYTES` | `8192` | Grösse des Beleg-JSON in einer Belegzeile in Bytes, ganze Zahl ab 1 |
 | K7 | `SINN_ANSWER_MIN` | `100` | kleinste Zahl, die die Antwortprüfung prüft, ganze Zahl ab 0 |
-| K8 | `SINN_AO_URL` | leer | Basisadresse der REST-Schnittstelle von Auto Ontology; steht der Schlüssel leer, entfällt der Befehl `term draft --from-antwort` mit Exitcode 2 (R25) |
-| K9 | `SINN_AO_TOKEN` | leer | Token an Auto Ontology; steht der Schlüssel leer, entfällt der Befehl `term draft --from-antwort` mit Exitcode 2 |
-| K10 | `SINN_AO_TIMEOUT_S` | `300` | Zeitlimit einer Frage an Auto Ontology in Sekunden, ganze Zahl ab 1 |
 | K11 | `SINN_FACTS_TOKEN` | leer | Token des Faktenlesers; steht er leer, geht kein Kopf `Authorization` mit, und jeder Aufruf an eine Adresse ausserhalb von Loopback gilt als Fehlschlag |
 
 Die Schlüssel der Basis (Q2, Abschnitt 9) gelten unverändert.
@@ -371,8 +368,7 @@ Die Schlüssel der Basis (Q2, Abschnitt 9) gelten unverändert.
 | T9 | ST3 | `check-answer` meldet eine Zahl ohne Beleg mit Exitcode 3, gibt 0 bei belegter Zahl, 2 bei fehlender Sitzung oder Datei; eine richtige Zahl mit falscher Beschriftung meldet er nicht. |
 | T10 | ST4 | Die Freigabeseite zeigt Begriffe, Definitionen, Quellen und acht Hexzeichen des Term-Hashes, maskiert Markup; eine Anfrage mit Termen aus dem Aufruf statt aus der Policy wird abgewiesen. |
 | T11 | ST4 | Der Faktenleser gibt bei Fehler, Status ungleich 200 und Zeitüberschreitung einen Fehlschlag, der Aufruf endet mit `sinn_unreachable`; der Ersatzdienst im Test spricht nie eine echte Adresse an. |
-| T12 | ST5 | Der Server `ao` erscheint nach `discover` im Manifest; `tools/list` über den Proxy zeigt nur bestätigte Lesewerkzeuge; ein Aufruf steht mit Belegzeile im Protokoll. |
-| T13 | ST5 | `term draft --from-antwort` schreibt nach `terms/entwuerfe/` mit leeren `certified_*`-Feldern; `term confirm` verweigert eine Datei aus `entwuerfe/` und setzt nach dem Verschieben beide Felder. |
+| T12 | ST5 | Ein Entwurf von Hand unter `terms/entwuerfe/` gilt nicht als Term; `term confirm` verweigert ihn und Namen mit Pfadanteil und setzt nach dem Verschieben beide Felder; ein Lesewerkzeug-Aufruf steht mit Belegzeile im Protokoll; `term draft` gibt es nicht. |
 | T14 | ST5 | Die Basis-Tests, die Policy, Scope, Budget, Freigabe, Kette, Seite und CLI prüfen, laufen unverändert; die in ST1 angepassten Tests stehen mit alter und neuer Zusicherung in `EVIDENCE/ST1.md`; ein Aufruf ohne Terme schreibt eine Belegzeile mit leerer Liste; die Wächter in `scripts/` sind byteweise gleich der Skill-Fassung. |
 | T15 | ST3 | `audit verify` meldet eine fehlende Belegzeile, einen falschen `beleg_sha256` und eine Belegzeile ohne Partner als falsch; mit Anker verlangt jede Belegzeile Deckung. |
 | T16 | ST2 | Im Schattenmodus ergibt `sinn_denied` eine Zeile `denied`, keine Ausführung und keinen Zähler; ein Werkzeug ohne Terme verhält sich im Schattenmodus wie in Revision 23. |
@@ -403,7 +399,7 @@ T16; sie stehen in `EVIDENCE/ST2.md` und `EVIDENCE/ST3.md`.
 | ST2 | Sinnprüfer im Kern, Fehlercodes, Protokollzeile `denied` mit `detail`, Schattenmodus | T4 bis T6, T16, T17 | ST1 |
 | ST3 | Beleg, Belegzeile, Auditprüfung, Antwortprüfung, Zahlennormalform | T7 bis T9, T15, T18, T19 | ST2 |
 | ST4 | Freigabeseite, Anfrage mit Termliste, Faktenleser | T10 bis T11 | ST3 |
-| ST5 | Auto Ontology als Werkzeug, Entwurf und Zertifizierung, Grenzen, README | T12 bis T14 | ST4 |
+| ST5 | Entwurf von Hand und Zertifizierung, Grenzen, README | T12, T14 | ST4 |
 
 ## 14. GAUNTLET je Stufe
 
@@ -428,7 +424,7 @@ T16; sie stehen in `EVIDENCE/ST2.md` und `EVIDENCE/ST3.md`.
 | RIS2 | Der Sinnprüfer ist Code des Betreibers und kann selbst falsch sein. | Tests je Regel; der Prüfer liest nur über den Faktenleser; sein Urteil und sein Grund stehen im Protokoll. |
 | RIS3 | Die Antwortprüfung erkennt eine richtige Zahl mit falscher Beschriftung nicht. | Als Heuristik ausgewiesen (NZ5); die Freigabeseite zeigt die Belege mit `term_id` und Quelle. |
 | RIS4 | Eine Belegzeile über der Grösse verliert die Belege; die Antwortprüfung meldet dann jede Zahl. | Grenze ist konfigurierbar; `[zu gross]` ist sichtbar auf der Seite; die Ausgabe von `check-answer` unterscheidet nicht zwischen "kein Beleg" und "Belege zu gross" — die Seite schon. |
-| RIS5 | Schema, Stichprobenwerte und Fragen gehen an den Modell-Endpunkt von Auto Ontology. | Betreiber entscheidet vor dem Eintragen in `servers.yaml`, welche Datenbank angebunden wird (Q1, §"Using it, and securing it"). |
+| RIS5 | Entwürfe von Hand unter `terms/entwuerfe/` könnten versehentlich als Term gelten. | `term confirm` liest nur `terms/<name>.yaml`, weist Pfadnamen ab, und der Ladepfad prüft `entwuerfe/` nicht; ein Entwurf hat leere Zertifizierungsfelder (R26). |
 | RIS6 | Das Protokoll wächst um eine Zeile je Aufruf; Kette und Anker werden länger. | Rotation der Basis gilt; die Belegzeile hat eine Grössengrenze. |
 | RIS7 | Eine Termänderung blockiert den Betrieb, bis der Betreiber neu bestätigt. | Gewollt (R6); die Meldung `term_stale` nennt Werkzeug und Term. |
 | RIS8 | Belege kommen vom Werkzeug; ein kompromittiertes Werkzeug liefert falsche Belege. | Das Gate ersetzt keine Sandbox (Q2, Abschnitt 3); Belege belegen Herkunft, nicht Wahrheit. |
@@ -446,6 +442,7 @@ Fassung lautete „1a 2a 3a 4a“; jede Zeile nennt den Buchstaben, der sie trä
 | E3 | 2026-12-30 | Die Antwortprüfung meldet und blockiert nicht. | Zitat: „1a 2a 3a 4a“, Antwort 3a |
 | E4 | 2026-12-30 | Entwürfe aus Auto Ontology werden nie ohne `term confirm` ein Term. | Zitat: „1a 2a 3a 4a“, Antwort 4a |
 | E5 | 2026-12-30 | Der Sinnprüfer wird als Aufruf in den Proxyprozess geladen, nicht als eigener Dienst. | Zitat: „1a 2a 3a 4a“, Antwort 2a |
+| E6 | 2026-12-30 | Auto Ontology wird nicht angebunden: der Dienst wird nie kommen. Kein Server `ao`, kein Befehl `term draft`, keine `SINN_AO_*`-Schlüssel; Entwürfe liegen von Hand unter `terms/entwuerfe/`. | Zitat: „Auto-Ontology-Dienst. <- Wird es nie geben“ |
 
 ## 17. Offene Fragen
 
@@ -472,3 +469,4 @@ Keine. Die vier Fragen der ersten Fassung sind beantwortet und stehen als E2 bis
 | 7 | 2026-12-30 | Umsetzung ST2: Sinnprüfer läuft nach der Argumentprüfung und vor der Zählerbuchung (R13 nennt Zusatzregeln und Grössengrenze; die Grössengrenze ist Teil der Argumentprüfung); Protokollzeile `denied` trägt `detail` nur, wenn ein Grund vorliegt; Laden von `SINN_PRUEFER` in `proxy.lade_pruefer`, Schnittstelle und Protokoll in `core`; Referenzprüfer ohne Fachregeln in `ontologygate/pruefer.py` (NZ1). |
 | 8 | 2026-12-30 | Umsetzung ST3: jeder Aufruf schreibt eine Belegzeile `evidence`, auch ohne Terme (R27); `verify_chain` verlangt sie und prüft `beleg_sha256` gegen `detail`; `SINN_EVIDENCE_MAX_BYTES` und `SINN_ANSWER_MIN` in der Konfiguration; `check-answer` in `ontologygate/cli.py` und `ontologygate/antwort.py`; elf Basis-Tests auf die zusätzliche Zeile angepasst (Liste in EVIDENCE/ST3.md). |
 | 9 | 2026-12-30 | Umsetzung ST4 und ST5: R21 berichtigt (Zahl ohne Trenner darf beliebig viele Ziffern haben; vorher fielen `1000` und `62925.75` durch, gefunden vom Eigenschaftstest); Anfrage an den Freigabedienst trägt `terms`, die Seite zeigt Terme und Belege (R22, R23); Faktenleser in `ontologygate/fakten.py`, gebaut in `proxy.baue_fakten`; Entwurf in `ontologygate/entwurf.py` mit der Annahme `POST /api/terms/draft` → `{"terme": [...]}` (die Spezifikation nennt keinen Endpunkt); echter Lauf in einem Skript `scripts/verify_realrun.py` mit Stufenargument statt einer Datei je Stufe; Mutanten für ST4 und ST5 in einem Skript. |
+| 10 | 2026-12-30 | E6: Auto Ontology wird nicht angebunden. R24, R25, R26, Z6, NZ3, NZ6, A5, RIS5, T12 angepasst; der Entwurfstest der ST5 und die Konfigurationsschlüssel der Auto-Ontology-Schnittstelle entfallen; `ontologygate/entwurf.py` und `term draft` entfernt; T12 prüft jetzt den Entwurf von Hand und die Verweigerung durch `term confirm`. |

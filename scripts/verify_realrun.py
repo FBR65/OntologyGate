@@ -74,15 +74,17 @@ def st3() -> int:
 def st5() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         terms = Path(tmp) / "terms"
-        terms.mkdir()
+        entwuerfe = terms / "entwuerfe"
+        entwuerfe.mkdir(parents=True)
+        (entwuerfe / "konto.yaml").write_text(
+            yaml.safe_dump([TERM], sort_keys=False, allow_unicode=True), encoding="utf-8"
+        )
         os.environ["SINN_TERMS_DIR"] = str(terms)
-        os.environ.pop("SINN_AO_URL", None)
-        os.environ.pop("SINN_AO_TOKEN", None)
-        antwort = Path(tmp) / "antwort.txt"
-        antwort.write_text("Text", encoding="utf-8")
-        code = cli.main(["term", "draft", "--from-antwort", str(antwort)])
-        print(f"ST5 term draft ohne SINN_AO_URL Exitcode {code}")
-        return 0 if code == 2 else 1
+        code = cli.main(["term", "confirm", "konto", "netto_ausgabe"])
+        (entwuerfe / "konto.yaml").rename(terms / "konto.yaml")
+        code2 = cli.main(["term", "confirm", "konto", "netto_ausgabe"])
+        print(f"ST5 confirm auf Entwurf Exitcode {code}; nach dem Verschieben Exitcode {code2}")
+        return 0 if (code == 2 and code2 == 0) else 1
 
 
 STUFEN = {"st1": st1, "st3": st3, "st5": st5}

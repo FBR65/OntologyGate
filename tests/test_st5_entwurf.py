@@ -1,4 +1,4 @@
-"""ST5: Auto Ontology als Werkzeug, Entwurf und Zertifizierung, Wächter (T12 bis T14)."""
+"""ST5: Entwurf von Hand, Zertifizierung, Wächter (T12, T14)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 import yaml
 from support import (
@@ -23,45 +22,43 @@ from support import (
 from toolgatehouse.core import Gateway
 from toolgatehouse.terms import TermsError, confirm_term, load_terms, term_hash
 
-from ontologygate import cli
-from ontologygate.entwurf import (
-    EntwurfFehler,
-    entwurf_aus_antwort,
-    hole_entwuerfe,
-    schreibe_entwurf,
-)
-
 ENTWURF = {
     "id": "netto_ausgabe",
     "begriff": "Netto-Ausgabe",
     "definition": "Summe der Ausgaben ohne eigene Umbuchung",
     "quelle": "Kontoauszug Oktober 2026, Seite 1",
     "stand": "2026-12-30",
+    "certified_by": "",
+    "certified_at": "",
 }
 
 
-def test_t13_entwurf_wird_geschrieben_und_nie_term(tmp_path: Path) -> None:
+def entwurf_schreiben(terms_dir: Path, name: str = "konto") -> Path:
+    """Legt einen Entwurf von Hand unter terms/entwuerfe ab (R25, R26)."""
+    ziel = terms_dir / "entwuerfe"
+    ziel.mkdir(parents=True, exist_ok=True)
+    pfad = ziel / f"{name}.yaml"
+    pfad.write_text(yaml.safe_dump([ENTWURF], sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return pfad
+
+
+def test_t12_entwurf_ist_nie_term(tmp_path: Path) -> None:
     terms_dir = tmp_path / "terms"
     terms_dir.mkdir()
-    pfad = schreibe_entwurf(terms_dir, "konto", [{**ENTWURF, "certified_by": "", "certified_at": ""}])
+    pfad = entwurf_schreiben(terms_dir)
     assert pfad.parent.name == "entwuerfe"
-    daten = yaml.safe_load(pfad.read_text(encoding="utf-8"))
-    assert daten[0]["certified_by"] == ""
-    assert daten[0]["certified_at"] == ""
     assert load_terms(terms_dir) == {}
 
 
-def test_t13_confirm_verweigert_entwurf_und_setzt_nach_dem_verschieben(tmp_path: Path) -> None:
+def test_t12_confirm_verweigert_entwurf_und_setzt_nach_dem_verschieben(tmp_path: Path) -> None:
     terms_dir = tmp_path / "terms"
     terms_dir.mkdir()
-    schreibe_entwurf(terms_dir, "konto", [{**ENTWURF, "certified_by": "", "certified_at": ""}])
+    entwurf_schreiben(terms_dir)
     with pytest.raises(TermsError):
         confirm_term(terms_dir, "konto", "netto_ausgabe")
     with pytest.raises(TermsError):
         confirm_term(terms_dir, "entwuerfe/konto", "netto_ausgabe")
-    quelle = terms_dir / "entwuerfe" / "konto.yaml"
-    ziel = terms_dir / "konto.yaml"
-    quelle.rename(ziel)
+    (terms_dir / "entwuerfe" / "konto.yaml").rename(terms_dir / "konto.yaml")
     term = confirm_term(terms_dir, "konto", "netto_ausgabe")
     assert term.zertifiziert
     assert load_terms(terms_dir)["netto_ausgabe"].sha256 == term_hash(
@@ -69,52 +66,20 @@ def test_t13_confirm_verweigert_entwurf_und_setzt_nach_dem_verschieben(tmp_path:
     )
 
 
-def test_t13_draft_braucht_url_und_token(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("SINN_AO_URL", raising=False)
-    monkeypatch.delenv("SINN_AO_TOKEN", raising=False)
-    antwort = tmp_path / "antwort.txt"
-    antwort.write_text("Text", encoding="utf-8")
-    with pytest.raises(EntwurfFehler) as fehler:
-        entwurf_aus_antwort(tmp_path / "terms", "konto", str(antwort))
-    assert "SINN_AO_URL" in fehler.value.message
+def test_t12_kein_server_ao_und_kein_draft_befehl(tmp_path: Path) -> None:
+    """R24, R25: keine Auto-Ontology-Anbindung; der Befehl `term draft` fehlt."""
+    from ontologygate import cli
+
+    with pytest.raises(SystemExit):
+        cli.main(["term", "draft", "--from-antwort", str(tmp_path / "x")])
+    assert "draft" not in cli._build_parser().format_usage()
 
 
-def test_t13_draft_cli_exitcode_2_ohne_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("SINN_AO_URL", raising=False)
-    monkeypatch.delenv("SINN_AO_TOKEN", raising=False)
-    monkeypatch.setenv("SINN_TERMS_DIR", str(tmp_path / "terms"))
-    antwort = tmp_path / "antwort.txt"
-    antwort.write_text("Text", encoding="utf-8")
-    assert cli.main(["term", "draft", "--from-antwort", str(antwort)]) == 2
-
-
-def test_t13_hole_entwuerfe_spricht_ao_an() -> None:
-    gesehen: list[httpx.Request] = []
-
-    def haken(request: httpx.Request) -> httpx.Response:
-        gesehen.append(request)
-        return httpx.Response(200, json={"terme": [ENTWURF]})
-
-    terme = hole_entwuerfe(
-        "Die Ausgabe war 62.925,75.", url="http://ao.test", token="t",
-        transport=httpx.MockTransport(haken),
-    )
-    assert gesehen[0].url.path == "/api/terms/draft"
-    assert gesehen[0].headers.get("authorization") == "Bearer t"
-    assert terme[0]["id"] == "netto_ausgabe"
-    assert terme[0]["certified_by"] == ""
-    with pytest.raises(EntwurfFehler):
-        hole_entwuerfe(
-            "x", url="http://ao.test", token="t",
-            transport=httpx.MockTransport(lambda r: httpx.Response(500, json={})),
-        )
-
-
-def test_t12_ao_als_lesewerkzeug_steht_mit_belegzeile_im_protokoll(tmp_path: Path) -> None:
-    """T12: ein Aufruf auf den Lese-Weg von `ao` läuft durch den Kern und schreibt Belege."""
+def test_t12_lesewerkzeug_schreibt_belegzeile(tmp_path: Path) -> None:
+    """T12: ein Aufruf auf ein Lesewerkzeug läuft durch den Kern und schreibt Belege."""
     terms_dir = tmp_path / "terms"
     terms_dir.mkdir()
-    schreibe_entwurf(terms_dir, "konto", [{**ENTWURF, "certified_by": "", "certified_at": ""}])
+    entwurf_schreiben(terms_dir)
     (terms_dir / "entwuerfe" / "konto.yaml").rename(terms_dir / "konto.yaml")
     sha = confirm_term(terms_dir, "konto", "netto_ausgabe").sha256
     beleg = {

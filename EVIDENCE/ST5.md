@@ -43,8 +43,8 @@ Datum: 2026-12-30 · SPEC Revision 9 · Ablauf: Code vor Test.
 
 ## Grenzen
 
-- **T12 nur halb belegt:** ein Aufruf mit Belegzeile ist getestet; `discover` gegen einen echten `ao`-Server und `tools/list` über den Proxy nicht, weil kein Auto-Ontology-Dienst und kein MCP-Server in dieser Umgebung laufen.
-- **R25 API-Annahme:** der Entwurfsaufruf nutzt `POST /api/terms/draft` mit `{"antwort": ...}` und erwartet `{"terme": [...]}`. Die Spezifikation nennt keinen Endpunkt; der Betreiber muss die Form an seinen Dienst anpassen.
+- **R25 API-Annahme erledigt (E6):** Auto Ontology wird nicht angebunden. `entwurf.py` und `term draft` sind in Revision 10 entfernt. Die frühere Annahme `POST /api/terms/draft` ist damit gegenstandslos.
+- **T12:** Der Entwurf von Hand unter `terms/entwuerfe/` und die Verweigerung durch `term confirm` sind belegt; ein Aufruf auf ein Lesewerkzeug schreibt die Belegzeile. Ein `ao`-Server und `discover` entfallen (E6).
 - **Bekannter Flake:** `tests/test_t80_preflight_baseline.py::test_t80_grundlinie_mit_beschaeftigtem_eintrag_endet_mit_zwei` fiel im vollen Lauf zweimal sporadisch durch, isoliert und in Wiederholungen nicht. Ursache offen.
 - **`audit verify --anchor` mit Belegzeilen** hat weiter keinen eigenen Test (R15).
 - **Laufzeit-Start des Proxys** mit `SINN_PRUEFER` und `SINN_FACTS_URL` ist über die Bausteine getestet, nicht als Prozess.
