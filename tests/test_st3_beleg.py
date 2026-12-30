@@ -257,6 +257,8 @@ def test_t19_zahlennormalform() -> None:
     assert normalform("1234.567") is None
     assert normalform("1.2.3") is None
     assert normalform("12.") is None
+    assert normalform("1000") == "1000"
+    assert normalform("62925.75") == "62925.75"
     assert zahlen_im_text("Es waren 1.234 und 62.925,75") == ["1.234", "62.925,75"]
 
 

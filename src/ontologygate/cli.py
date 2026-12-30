@@ -23,6 +23,11 @@ def _build_parser() -> argparse.ArgumentParser:
     confirm.add_argument("name", help="Name der Termdatei ohne Endung")
     confirm.add_argument("term_id", help="ID des Terms")
 
+    draft = term_sub.add_parser("draft", help="Termvorschläge von Auto Ontology holen (R25)")
+    draft.add_argument("--from-antwort", required=True, dest="antwort",
+                       help="Datei mit der Antwort, aus der Entwürfe werden")
+    draft.add_argument("--name", default="entwurf", help="Name unter terms/entwuerfe")
+
     pruefung = sub.add_parser("check-answer", help="Zahlen der Antwort gegen Belege prüfen (R19)")
     pruefung.add_argument("--session", required=True, help="Kennung der Sitzung")
     pruefung.add_argument("--text", required=True, help="Datei mit der Antwort")
@@ -40,6 +45,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Fehler: {exc.message}", file=sys.stderr)
             return 2
         print(f"Term {term.id} bestätigt durch {term.certified_by} um {term.certified_at}.")
+        return 0
+    if args.befehl == "term" and args.term_befehl == "draft":
+        from .entwurf import EntwurfFehler, entwurf_aus_antwort
+
+        try:
+            pfad = entwurf_aus_antwort(terms_dir_from_env(), args.name, args.antwort)
+        except EntwurfFehler as exc:
+            print(f"Fehler: {exc.message}", file=sys.stderr)
+            return 2
+        print(f"Entwurf geschrieben: {pfad}")
         return 0
     if args.befehl == "check-answer":
         return _check_answer(args.session, args.text)

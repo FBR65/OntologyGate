@@ -1,7 +1,7 @@
 # SPEC: OntologyGate — Sinnschicht vor dem Werkzeug-Gate
 
-Status: Vorschlag, nicht freigegeben. Gebaut: ST1 bis ST3 (EVIDENCE/ST1.md bis ST3.md); offen: Freigabe, ST4 und ST5.
-Revision: 8 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
+Status: Vorschlag, nicht freigegeben. Gebaut: ST1 bis ST5 (EVIDENCE/ST1.md bis ST5.md); offen: Freigabe, R15-Anker-Test, Flake.
+Revision: 9 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
 
 Prüfung: Runde 1 auf Revision 1, Bericht `SPEC-2026-12-30-fassung1.md` (7 Major, 6 Nit);
 eingearbeitet in Revision 2. Runde 2 auf Revision 3, Bericht `SPEC-2026-12-30-fassung3.md`
@@ -471,3 +471,4 @@ Keine. Die vier Fragen der ersten Fassung sind beantwortet und stehen als E2 bis
 | 6 | 2026-12-30 | Umsetzung ST1: R2 auf die Feldliste berichtigt (`begriff` geht in den Hash ein, Widerspruch zum eigenen Satz gefunden beim Test), Termmodul liegt in `src/toolgatehouse/terms.py` (policy und Kern brauchen es, ein Modul in ontologygate gäbe einen Zyklus), `terms` geht nur nicht leer in `confirmed_sha256` ein (R5, R27), `policy confirm` schreibt `term_sha256` in die Datei. |
 | 7 | 2026-12-30 | Umsetzung ST2: Sinnprüfer läuft nach der Argumentprüfung und vor der Zählerbuchung (R13 nennt Zusatzregeln und Grössengrenze; die Grössengrenze ist Teil der Argumentprüfung); Protokollzeile `denied` trägt `detail` nur, wenn ein Grund vorliegt; Laden von `SINN_PRUEFER` in `proxy.lade_pruefer`, Schnittstelle und Protokoll in `core`; Referenzprüfer ohne Fachregeln in `ontologygate/pruefer.py` (NZ1). |
 | 8 | 2026-12-30 | Umsetzung ST3: jeder Aufruf schreibt eine Belegzeile `evidence`, auch ohne Terme (R27); `verify_chain` verlangt sie und prüft `beleg_sha256` gegen `detail`; `SINN_EVIDENCE_MAX_BYTES` und `SINN_ANSWER_MIN` in der Konfiguration; `check-answer` in `ontologygate/cli.py` und `ontologygate/antwort.py`; elf Basis-Tests auf die zusätzliche Zeile angepasst (Liste in EVIDENCE/ST3.md). |
+| 9 | 2026-12-30 | Umsetzung ST4 und ST5: R21 berichtigt (Zahl ohne Trenner darf beliebig viele Ziffern haben; vorher fielen `1000` und `62925.75` durch, gefunden vom Eigenschaftstest); Anfrage an den Freigabedienst trägt `terms`, die Seite zeigt Terme und Belege (R22, R23); Faktenleser in `ontologygate/fakten.py`, gebaut in `proxy.baue_fakten`; Entwurf in `ontologygate/entwurf.py` mit der Annahme `POST /api/terms/draft` → `{"terme": [...]}` (die Spezifikation nennt keinen Endpunkt); echter Lauf in einem Skript `scripts/verify_realrun.py` mit Stufenargument statt einer Datei je Stufe; Mutanten für ST4 und ST5 in einem Skript. |

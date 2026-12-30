@@ -44,14 +44,15 @@ def normalform(text: str) -> str | None:
     ganzzahl = text if dezimal_pos is None else text[:dezimal_pos]
     dezimal = "" if dezimal_pos is None else text[dezimal_pos + 1 :]
     gruppen = ganzzahl.replace(",", ".").split(".")
-    if not 1 <= len(gruppen[0]) <= 3 or any(not teil.isdigit() for teil in gruppen):
+    if any(not teil.isdigit() for teil in gruppen):
         return None
-    if any(len(teil) != 3 for teil in gruppen[1:]):
-        return None
-    if len(gruppen) > 1 and any(
-        stelle not in tausender for stelle in stellen if stelle < len(ganzzahl)
-    ):
-        return None
+    if len(gruppen) > 1:
+        if not 1 <= len(gruppen[0]) <= 3 or any(len(teil) != 3 for teil in gruppen[1:]):
+            return None
+        if any(
+            stelle not in tausender for stelle in stellen if stelle < len(ganzzahl)
+        ):
+            return None
     return "".join(gruppen) + (f".{dezimal}" if dezimal else "")
 
 
