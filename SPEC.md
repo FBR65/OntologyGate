@@ -355,7 +355,7 @@ Aufrufe, die der Proxy oder der Wirtsprozess einhängt (Q2, Abschnitt 7.8 und 7.
 | K14 | `SINN_DRAFT_TOKEN` | leer | Token des Endpunkts; steht er leer, geht kein Kopf `Authorization` mit (R32) |
 | K15 | `SINN_DRAFT_TIMEOUT_S` | `60` | Zeitlimit des Entwurfsaufrufs in Sekunden, ganze Zahl ab 1 |
 
-Die Schlüssel der Basis (Q2, Abschnitt 9) gelten unverändert. Die Nummern K8 bis K10 sind frei: sie gehörten bis Revision 9 zur Auto-Ontology-Schnittstelle und entfallen mit E6.
+Die Schlüssel der Basis (Q2, Abschnitt 9) gelten unverändert. Drei Nummern sind frei: sie gehörten bis Revision 9 zur Auto-Ontology-Schnittstelle und entfallen mit E6.
 
 ## 11. Datenmodell
 
