@@ -1,13 +1,16 @@
 # SPEC: OntologyGate — Sinnschicht vor dem Werkzeug-Gate
 
 Status: Vorschlag, nicht freigegeben. Gebaut: ST1 bis ST5 (EVIDENCE/ST1.md bis ST5.md); offen: Freigabe, ST6, R15-Anker-Test, Flake.
-Revision: 11 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
+Revision: 12 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
 
 Prüfung: Runde 1 auf Revision 1, Bericht `SPEC-2026-12-30-fassung1.md` (7 Major, 6 Nit);
 eingearbeitet in Revision 2. Runde 2 auf Revision 3, Bericht `SPEC-2026-12-30-fassung3.md`
 (2 Major, 4 Nit); eingearbeitet in Revision 4. Runde 3 auf Revision 4, Bericht
-`SPEC-2026-12-30-fassung4.md` (0 Major, 4 Nit); eingearbeitet in Revision 5. Trend der
-Majors: 7, 2, 0. Noch keine Prüfung auf Revision 5.
+`SPEC-2026-12-30-fassung4.md` (0 Major, 4 Nit); eingearbeitet in Revision 5. Runde 5 auf
+Revision 11, Bericht `SPEC-2026-12-30-fassung5.md` (2 Major, 5 Nit); eingearbeitet in
+Revision 12. Trend der Majors: 7, 2, 0, 2. Die Revisionen 6 bis 10 (Umsetzung ST1 bis ST5,
+E6) und Revision 11 (E7) sind nicht im Ganzen geprüft; geprüft wurde auf Revision 11
+jeweils der neue Abschnitt §9.9 und die Stellen, die er berührt.
 
 Grundlage: der Artikel von Plaban Nayak (Q1) für die Sinnschicht und das System
 FinLens, und ToolGateHouse in Revision 23 (Q2) als Basis-Gate. Diese SPEC beschreibt
@@ -330,10 +333,10 @@ Aufrufe, die der Proxy oder der Wirtsprozess einhängt (Q2, Abschnitt 7.8 und 7.
 
 | ID | Anforderung |
 |---|---|
-| R31 | `ontologygate term draft --from-schema <pfad> [--name <name>]` liest eine SQLite-Datei nur lesend (`mode=ro`) und entnimmt Tabellen, Spalten und Spaltentypen. Fehlt die Datei oder ist sie nicht lesbar, endet der Befehl mit Exitcode 2 und deutscher Meldung. |
-| R32 | Der Dialog mit dem Modell geht an einen OpenAI-kompatiblen Endpunkt `POST <SINN_DRAFT_URL>/v1/chat/completions` mit `model` aus `SINN_DRAFT_MODEL` und dem Kopf `Authorization: Bearer <SINN_DRAFT_TOKEN>`. Steht `SINN_DRAFT_TOKEN` leer, geht kein `Authorization`-Kopf mit, und jede Adresse ausserhalb von Loopback gilt als Fehlschlag (wie K11). Jeder Fehler, jeder Status ausser 200 und das Zeitlimit `SINN_DRAFT_TIMEOUT_S` ergeben Exitcode 2. |
+| R31 | `ontologygate term draft --from-schema <pfad> [--name <name>]` liest eine SQLite-Datei nur lesend (`mode=ro`) und entnimmt Tabellen, Spalten und Spaltentypen sowie je Zahlenspalte höchstens fünf Stichprobenwerte (`LIMIT 5`). Fehlt die Datei oder ist sie nicht lesbar, endet der Befehl mit Exitcode 2 und deutscher Meldung. |
+| R32 | Der Dialog mit dem Modell geht an einen OpenAI-kompatiblen Endpunkt `POST <SINN_DRAFT_URL>/v1/chat/completions` mit `model` aus `SINN_DRAFT_MODEL` und dem Kopf `Authorization: Bearer <SINN_DRAFT_TOKEN>`. Steht `SINN_DRAFT_TOKEN` leer, geht kein `Authorization`-Kopf mit, und jede Adresse ausserhalb von Loopback gilt als Fehlschlag; für jede Adresse ausserhalb von Loopback verlangt der Befehl `https` wie R16 und endet sonst mit Exitcode 2. Jeder Fehler, jeder Status ausser 200 und das Zeitlimit `SINN_DRAFT_TIMEOUT_S` ergeben Exitcode 2. |
 | R33 | Der Prompt enthält nur Tabellenname, Spaltennamen, Spaltentypen und je Zahlenspalte höchstens fünf Stichprobenwerte; keine freien Textwerte und keine Zeilen. Die Antwort muss eine JSON-Liste sein; jeder Eintrag braucht `id`, `begriff`, `definition` und `quelle`, und `quelle` nennt `tabelle.spalte` aus dem gelesenen Schema. Fehlt ein Feld, ist `quelle` kein Element des Schemas oder ist die Antwort kein JSON, endet der Befehl mit Exitcode 2 und schreibt keine Datei. |
-| R34 | Geschrieben wird nach `terms/entwuerfe/<name>.yaml` mit leeren Feldern `certified_by` und `certified_at`. Ein Entwurf gilt nie als Term (R26); erst `term confirm` auf einer nach `terms/` verschobenen Datei setzt die Zertifizierung. |
+| R34 | Geschrieben wird nach `terms/entwuerfe/<name>.yaml` mit dem Feld `stand` als Erzeugungsdatum (JJJJ-MM-TT) und leeren Feldern `certified_by` und `certified_at`. Ein Entwurf gilt nie als Term (R26); erst `term confirm` auf einer nach `terms/` verschobenen Datei setzt die Zertifizierung. Der Entwurf ist damit ohne Handbearbeitung zertifizierbar (R1 verlangt `stand`). |
 
 ## 10. Konfiguration
 
@@ -347,12 +350,12 @@ Aufrufe, die der Proxy oder der Wirtsprozess einhängt (Q2, Abschnitt 7.8 und 7.
 | K6 | `SINN_EVIDENCE_MAX_BYTES` | `8192` | Grösse des Beleg-JSON in einer Belegzeile in Bytes, ganze Zahl ab 1 |
 | K7 | `SINN_ANSWER_MIN` | `100` | kleinste Zahl, die die Antwortprüfung prüft, ganze Zahl ab 0 |
 | K11 | `SINN_FACTS_TOKEN` | leer | Token des Faktenlesers; steht er leer, geht kein Kopf `Authorization` mit, und jeder Aufruf an eine Adresse ausserhalb von Loopback gilt als Fehlschlag |
-| K12 | `SINN_DRAFT_URL` | leer | Basisadresse des OpenAI-kompatiblen Endpunkts für den Entwurf; leer heisst: `term draft` endet mit Exitcode 2 (R32) |
+| K12 | `SINN_DRAFT_URL` | leer | Basisadresse des OpenAI-kompatiblen Endpunkts für den Entwurf; leer heisst: `term draft` endet mit Exitcode 2 (R32); ausserhalb von Loopback nur mit `https` |
 | K13 | `SINN_DRAFT_MODEL` | leer | Modellname im Aufruf; leer heisst: `term draft` endet mit Exitcode 2 |
 | K14 | `SINN_DRAFT_TOKEN` | leer | Token des Endpunkts; steht er leer, geht kein Kopf `Authorization` mit (R32) |
 | K15 | `SINN_DRAFT_TIMEOUT_S` | `60` | Zeitlimit des Entwurfsaufrufs in Sekunden, ganze Zahl ab 1 |
 
-Die Schlüssel der Basis (Q2, Abschnitt 9) gelten unverändert.
+Die Schlüssel der Basis (Q2, Abschnitt 9) gelten unverändert. Die Nummern K8 bis K10 sind frei: sie gehörten bis Revision 9 zur Auto-Ontology-Schnittstelle und entfallen mit E6.
 
 ## 11. Datenmodell
 
@@ -382,8 +385,8 @@ Die Schlüssel der Basis (Q2, Abschnitt 9) gelten unverändert.
 | T10 | ST4 | Die Freigabeseite zeigt Begriffe, Definitionen, Quellen und acht Hexzeichen des Term-Hashes, maskiert Markup; eine Anfrage mit Termen aus dem Aufruf statt aus der Policy wird abgewiesen. |
 | T11 | ST4 | Der Faktenleser gibt bei Fehler, Status ungleich 200 und Zeitüberschreitung einen Fehlschlag, der Aufruf endet mit `sinn_unreachable`; der Ersatzdienst im Test spricht nie eine echte Adresse an. |
 | T12 | ST5 | Ein Entwurf von Hand unter `terms/entwuerfe/` gilt nicht als Term; `term confirm` verweigert ihn und Namen mit Pfadanteil und setzt nach dem Verschieben beide Felder; ein Lesewerkzeug-Aufruf steht mit Belegzeile im Protokoll. |
-| T20 | ST6 | `term draft --from-schema` liest das Schema nur lesend, schickt nur Tabellen, Spalten, Typen und höchstens fünf Zahlenstichproben an den Endpunkt und schreibt danach einen Entwurf mit leeren `certified_*`-Feldern nach `terms/entwuerfe/`. |
-| T21 | ST6 | Fehlendes Feld, `quelle` ausserhalb des Schemas, Antwort ohne JSON, Status ungleich 200, leeres `SINN_DRAFT_URL` oder `SINN_DRAFT_MODEL` ergeben Exitcode 2 und keine Datei. |
+| T20 | ST6 | `term draft --from-schema` liest das Schema nur lesend, schickt nur Tabellen, Spalten, Typen und höchstens fünf Zahlenstichproben an den Endpunkt, setzt den Kopf `Authorization: Bearer` nur mit gesetztem Token und schreibt danach einen Entwurf mit `stand` und leeren `certified_*`-Feldern nach `terms/entwuerfe/`. |
+| T21 | ST6 | Fehlendes Feld, `quelle` ausserhalb des Schemas, Antwort ohne JSON, Status ungleich 200, leeres `SINN_DRAFT_URL` oder `SINN_DRAFT_MODEL`, ein leeres Feld und eine Adresse ausserhalb von Loopback ohne Token oder mit `http` ergeben Exitcode 2 und keine Datei. |
 | T14 | ST5 | Die Basis-Tests, die Policy, Scope, Budget, Freigabe, Kette, Seite und CLI prüfen, laufen unverändert; die in ST1 angepassten Tests stehen mit alter und neuer Zusicherung in `EVIDENCE/ST1.md`; ein Aufruf ohne Terme schreibt eine Belegzeile mit leerer Liste; die Wächter in `scripts/` sind byteweise gleich der Skill-Fassung. |
 | T15 | ST3 | `audit verify` meldet eine fehlende Belegzeile, einen falschen `beleg_sha256` und eine Belegzeile ohne Partner als falsch; mit Anker verlangt jede Belegzeile Deckung. |
 | T16 | ST2 | Im Schattenmodus ergibt `sinn_denied` eine Zeile `denied`, keine Ausführung und keinen Zähler; ein Werkzeug ohne Terme verhält sich im Schattenmodus wie in Revision 23. |
@@ -445,7 +448,7 @@ T16; sie stehen in `EVIDENCE/ST2.md` und `EVIDENCE/ST3.md`.
 | RIS7 | Eine Termänderung blockiert den Betrieb, bis der Betreiber neu bestätigt. | Gewollt (R6); die Meldung `term_stale` nennt Werkzeug und Term. |
 | RIS8 | Belege kommen vom Werkzeug; ein kompromittiertes Werkzeug liefert falsche Belege. | Das Gate ersetzt keine Sandbox (Q2, Abschnitt 3); Belege belegen Herkunft, nicht Wahrheit. |
 | RIS9 | Ein hängender Sinnprüfer hinterlässt einen Thread, den Python nicht beendet; ein zweiter Start des Proxys setzt den Zustand `blockiert` zurück. | Der Zustand `blockiert` bleibt bis zum Neustart (R10); der Betreiber sieht die Zeitüberschreitung im Protokoll und startet den Proxy neu. Der Prüfer soll keine blockierenden Aufrufe ohne Zeitlimit im Faktenleser machen; der Leser hat ein eigenes Zeitlimit (K5). |
-| RIS10 | Schema und Zahlenstichproben gehen an den Endpunkt des Entwurfsmodells. | Der Endpunkt ist ein lokales Modell (E7); steht die Adresse ausserhalb von Loopback und fehlt das Token, gilt der Aufruf als Fehlschlag (R32); der Prompt trägt keine freien Textwerte (R33). |
+| RIS10 | Schema und Zahlenstichproben gehen an den konfigurierten Entwurfs-Endpunkt; welcher Dienst dahinter steht, erzwungen ist das nicht. | Das Modell soll ein lokales sein (E7), die SPEC prüft das nicht. Ausserhalb von Loopback verlangt R32 Token und `https`; der Betreiber trägt die Verantwortung für die Wahl der Adresse (K12). |
 
 ## 16. Entscheidungen
 
@@ -489,3 +492,4 @@ Keine. Die vier Fragen der ersten Fassung sind beantwortet und stehen als E2 bis
 | 9 | 2026-12-30 | Umsetzung ST4 und ST5: R21 berichtigt (Zahl ohne Trenner darf beliebig viele Ziffern haben; vorher fielen `1000` und `62925.75` durch, gefunden vom Eigenschaftstest); Anfrage an den Freigabedienst trägt `terms`, die Seite zeigt Terme und Belege (R22, R23); Faktenleser in `ontologygate/fakten.py`, gebaut in `proxy.baue_fakten`; Entwurf in `ontologygate/entwurf.py` mit der Annahme `POST /api/terms/draft` → `{"terme": [...]}` (die Spezifikation nennt keinen Endpunkt); echter Lauf in einem Skript `scripts/verify_realrun.py` mit Stufenargument statt einer Datei je Stufe; Mutanten für ST4 und ST5 in einem Skript. |
 | 10 | 2026-12-30 | E6: Auto Ontology wird nicht angebunden. R24, R25, R26, Z6, NZ3, NZ6, A5, RIS5, T12 angepasst; der Entwurfstest der ST5 und die Konfigurationsschlüssel der Auto-Ontology-Schnittstelle entfallen; `ontologygate/entwurf.py` und `term draft` entfernt; T12 prüft jetzt den Entwurf von Hand und die Verweigerung durch `term confirm`. |
 | 11 | 2026-12-30 | E7: Entwurf aus Schema lokal über einen OpenAI-kompatiblen Endpunkt. Neuer Abschnitt §9.9 mit R31 bis R34, Schlüssel K12 bis K15, Tests T20 und T21, Stufe ST6, Risiko RIS10; R25 auf die entfallene Auto-Ontology-Anbindung eingeengt. |
+| 12 | 2026-12-30 | Befunde der Runde 5 eingearbeitet (2 Major, 5 Nit): R32 verlangt `https` ausserhalb von Loopback (Major), R34 ergänzt `stand` als Erzeugungsdatum, damit der Entwurf ohne Handbearbeitung zertifizierbar ist (Major); R31 nennt die Stichproben mit `LIMIT 5`; Tokenname in R32 vollständig; RIS10 ehrlich gefasst (Daten gehen an den konfigurierten Endpunkt); T20 und T21 um Kopf, `https` und leere Felder erweitert; Lücke K8 bis K10 im Schlüsselkapitel erklärt; Prüfungsstand im Kopf aktualisiert. |
