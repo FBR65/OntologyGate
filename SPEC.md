@@ -1,7 +1,7 @@
 # SPEC: OntologyGate — Sinnschicht vor dem Werkzeug-Gate
 
-Status: Vorschlag, nicht freigegeben. Gebaut: ST1 (EVIDENCE/ST1.md); offen: Freigabe, ST2 bis ST5.
-Revision: 6 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
+Status: Vorschlag, nicht freigegeben. Gebaut: ST1, ST2 (EVIDENCE/ST1.md, EVIDENCE/ST2.md); offen: Freigabe, ST3 bis ST5.
+Revision: 7 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
 
 Prüfung: Runde 1 auf Revision 1, Bericht `SPEC-2026-12-30-fassung1.md` (7 Major, 6 Nit);
 eingearbeitet in Revision 2. Runde 2 auf Revision 3, Bericht `SPEC-2026-12-30-fassung3.md`
@@ -206,7 +206,7 @@ doppelter Import an der Identität.
 |---|---|---|---|
 | Terme | Termdatei lesen, Hash bilden, bestätigen | Standardbibliothek, PyYAML | `src/toolgatehouse/terms.py` (Basis, weil policy und Kern sie brauchen) |
 | CLI | `term confirm` und weitere Kommandos | argparse | `src/ontologygate/cli.py` |
-| Prüfer-Schnittstelle | Urteil als Aufruf `(anfrage) -> urteil`, Laden per Modulpfad | Standardbibliothek | `src/ontologygate/pruefer.py` |
+| Prüfer-Schnittstelle | Urteil als Aufruf `(anfrage) -> urteil`, Laden per Modulpfad | Standardbibliothek | Schnittstelle und Laden: `src/toolgatehouse/core.py`, `src/toolgatehouse/proxy.py`; Referenzprüfer: `src/ontologygate/pruefer.py` |
 | Beleg | Format prüfen, kanonisches JSON, Hash | Standardbibliothek | `src/ontologygate/beleg.py` |
 | Faktenleser | Zustandswert aus dem System of Record lesen | httpx | `src/ontologygate/fakten.py` |
 | Antwortprüfung | Zahlen aus Text mit Belegen der Sitzung vergleichen | Standardbibliothek | `src/ontologygate/antwort.py` |
@@ -469,3 +469,4 @@ Keine. Die vier Fragen der ersten Fassung sind beantwortet und stehen als E2 bis
 | 4 | 2026-12-30 | Befunde der Runde 2 eingearbeitet (2 Major, 4 Nit): T4 auf den Prüfentscheid eingegrenzt, Zahlengrammatik in R21 und T19 berichtigt, doppelte `id` in einer Datei abgewiesen (R1), Träger von `term_sha256` im Datenmodell benannt, Fehlerweg für `SINN_AO_URL` ergänzt (R25, K8), Bezugsmengen der Erfolgskriterien benannt (§12.1). |
 | 5 | 2026-12-30 | Befunde der Runde 3 eingearbeitet (0 Major, 4 Nit): Rückgabe bei ungültigem Beleg festgelegt (R12), Anfragefelder im Datenmodell an R7 und R23 angeglichen (§11), T15 von ST5 nach ST3 gezogen (§13), Vorrang der Ungültigliste in R21 und Beispiel `1.234,56` (R21, T19). |
 | 6 | 2026-12-30 | Umsetzung ST1: R2 auf die Feldliste berichtigt (`begriff` geht in den Hash ein, Widerspruch zum eigenen Satz gefunden beim Test), Termmodul liegt in `src/toolgatehouse/terms.py` (policy und Kern brauchen es, ein Modul in ontologygate gäbe einen Zyklus), `terms` geht nur nicht leer in `confirmed_sha256` ein (R5, R27), `policy confirm` schreibt `term_sha256` in die Datei. |
+| 7 | 2026-12-30 | Umsetzung ST2: Sinnprüfer läuft nach der Argumentprüfung und vor der Zählerbuchung (R13 nennt Zusatzregeln und Grössengrenze; die Grössengrenze ist Teil der Argumentprüfung); Protokollzeile `denied` trägt `detail` nur, wenn ein Grund vorliegt; Laden von `SINN_PRUEFER` in `proxy.lade_pruefer`, Schnittstelle und Protokoll in `core`; Referenzprüfer ohne Fachregeln in `ontologygate/pruefer.py` (NZ1). |
