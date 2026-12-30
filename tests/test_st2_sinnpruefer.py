@@ -86,7 +86,9 @@ def test_t4_ohne_termliste_kein_pruefer_aufruf(tmp_path: Path) -> None:
     assert ergebnis.ok
     assert aufrufe == []
     assert len(executor.aufrufe) == 1
-    assert [z["decision"] for z in auditor.zeilen] == ["session_start", "allowed", "tool_result"]
+    assert [z["decision"] for z in auditor.zeilen] == [
+        "session_start", "allowed", "tool_result", "evidence"
+    ]
 
 
 def test_t5_urteil_false_ergibt_sinn_denied_mit_detail(tmp_path: Path) -> None:
