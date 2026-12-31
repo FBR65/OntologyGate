@@ -74,8 +74,8 @@ stays in charge of sense.
 | Local model (optional) | An OpenAI-compatible endpoint for `term draft`, for example llama-swap on `http://127.0.0.1:8080` |
 
 ```bash
-git clone <this repository> OntologyGate
-git clone <ToolGateHouse repository> ToolGateHouse    # or place your checkout next to it
+git clone git@github.com:FBR65/OntologyGate.git OntologyGate
+git clone git@github.com:FBR65/ToolGateHouse.git ToolGateHouse   # private repository, same owner
 cd OntologyGate
 uv sync                                                # installs the editable base, pyyaml, dev tools
 ```
