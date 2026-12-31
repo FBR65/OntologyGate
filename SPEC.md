@@ -1,7 +1,7 @@
 # SPEC: OntologyGate — Sinnschicht vor dem Werkzeug-Gate
 
 Status: Vorschlag, nicht freigegeben. Gebaut: ST1 bis ST6 (EVIDENCE/ST1.md bis ST6.md); offen: Freigabe, R15-Anker-Test, Flake.
-Revision: 12 · Datum: 2026-12-30 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
+Revision: 13 · Datum: 2026-12-31 · Projekt: `~/projects/OntologyGate` · Lizenz: MIT
 
 Prüfung: Runde 1 auf Revision 1, Bericht `SPEC-2026-12-30-fassung1.md` (7 Major, 6 Nit);
 eingearbeitet in Revision 2. Runde 2 auf Revision 3, Bericht `SPEC-2026-12-30-fassung3.md`
@@ -210,10 +210,10 @@ doppelter Import an der Identität.
 | Terme | Termdatei lesen, Hash bilden, bestätigen | Standardbibliothek, PyYAML | `src/toolgatehouse/terms.py` (Basis, weil policy und Kern sie brauchen) |
 | CLI | `term confirm` und weitere Kommandos | argparse | `src/ontologygate/cli.py` |
 | Prüfer-Schnittstelle | Urteil als Aufruf `(anfrage) -> urteil`, Laden per Modulpfad | Standardbibliothek | Schnittstelle und Laden: `src/toolgatehouse/core.py`, `src/toolgatehouse/proxy.py`; Referenzprüfer: `src/ontologygate/pruefer.py` |
-| Beleg | Format prüfen, kanonisches JSON, Hash | Standardbibliothek | `src/ontologygate/beleg.py` |
+| Beleg | Format prüfen, kanonisches JSON, Hash | Standardbibliothek | `src/toolgatehouse/core.py` (`_belege_lesen`, `_belegzeile`), Prüfung der Kette in `src/toolgatehouse/audit.py` (`verify_chain`) |
 | Faktenleser | Zustandswert aus dem System of Record lesen | httpx | `src/ontologygate/fakten.py` |
 | Antwortprüfung | Zahlen aus Text mit Belegen der Sitzung vergleichen | Standardbibliothek | `src/ontologygate/antwort.py` |
-| Auto-Ontology-Client | Frage stellen, Antwort lesen, Entwurf schreiben | httpx | `src/ontologygate/ao.py` |
+| Entwurf aus Schema | Schema lesen, Modell fragen, Antwort prüfen, Entwurf schreiben | httpx, PyYAML | `src/ontologygate/entwurf.py` |
 | Erweiterung der Basis | Kern, Policy, Protokoll, Seite, Proxy, CLI | wie Basis | `src/toolgatehouse/` |
 
 Der Kern der Basis bleibt ohne Netz: Sinnprüfer, Faktenleser und Antwortprüfung sind
@@ -493,3 +493,4 @@ Keine. Die vier Fragen der ersten Fassung sind beantwortet und stehen als E2 bis
 | 10 | 2026-12-30 | E6: Auto Ontology wird nicht angebunden. R24, R25, R26, Z6, NZ3, NZ6, A5, RIS5, T12 angepasst; der Entwurfstest der ST5 und die Konfigurationsschlüssel der Auto-Ontology-Schnittstelle entfallen; `ontologygate/entwurf.py` und `term draft` entfernt; T12 prüft jetzt den Entwurf von Hand und die Verweigerung durch `term confirm`. |
 | 11 | 2026-12-30 | E7: Entwurf aus Schema lokal über einen OpenAI-kompatiblen Endpunkt. Neuer Abschnitt §9.9 mit R31 bis R34, Schlüssel K12 bis K15, Tests T20 und T21, Stufe ST6, Risiko RIS10; R25 auf die entfallene Auto-Ontology-Anbindung eingeengt. |
 | 12 | 2026-12-30 | Befunde der Runde 5 eingearbeitet (2 Major, 5 Nit): R32 verlangt `https` ausserhalb von Loopback (Major), R34 ergänzt `stand` als Erzeugungsdatum, damit der Entwurf ohne Handbearbeitung zertifizierbar ist (Major); R31 nennt die Stichproben mit `LIMIT 5`; Tokenname in R32 vollständig; RIS10 ehrlich gefasst (Daten gehen an den konfigurierten Endpunkt); T20 und T21 um Kopf, `https` und leere Felder erweitert; die frei gewordenen Schlüsselnummern im Schlüsselkapitel erklärt; Prüfungsstand im Kopf aktualisiert. |
+| 13 | 2026-12-31 | §8.1 gegen den Code bereinigt: die Zeile „Beleg“ nennt jetzt `core.py` und `audit.py` statt der nie angelegten Datei `src/ontologygate/beleg.py`; die Zeile „Auto-Ontology-Client“ ist durch „Entwurf aus Schema“ mit `src/ontologygate/entwurf.py` ersetzt. Kein Anforderungstext geändert. |
