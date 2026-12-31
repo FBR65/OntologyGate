@@ -95,12 +95,26 @@ def prompt_bauen(schema: list[dict[str, Any]]) -> str:
         ),
         (
             "Antworte nur mit einer JSON-Liste. Jeder Eintrag hat die Felder id, begriff, "
-            "definition, quelle. quelle ist tabelle.spalte aus dem Schema unten."
+            "definition, quelle. quelle ist tabelle.spalte aus dem Schema unten, zum "
+            "Beispiel konten.saldo, niemals nur der Spaltenname."
         ),
         (
-            "Die Definition ist ein Satz auf Deutsch und muss sich auf die Spalte beziehen. "
-            "Erfinde keine Quelle, die nicht im Schema steht."
+            "Nimm nur Zahlenspalten (Typ INTEGER, REAL und Verwandte); Textspalten wie "
+            "Namen, IBAN oder Datum sind keine Begriffe."
         ),
+        (
+            "Der Eintrag id ist ein kurzer Bezeichner in Kleinbuchstaben mit Unterstrich, "
+            "zum Beispiel netto_ausgabe. Eine Zahl wie 1 ist kein id."
+        ),
+        (
+            "Der Begriff ist ein kurzer Name auf Deutsch (hoechstens vier Woerter), nicht "
+            "der Stichprobenwert und nicht der Spaltenname."
+        ),
+        (
+            "Die Definition ist ein Satz auf Deutsch und nennt die Bedeutung, nicht die "
+            "Spalte. Erfinde keine Quelle, die nicht im Schema steht."
+        ),
+        "Hoechstens acht Eintraege, hoechstens einer je Spalte.",
         "Schema:",
     ]
     for tabelle in schema:

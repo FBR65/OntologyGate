@@ -39,9 +39,37 @@ Datum: 2026-12-30 · SPEC Revision 12 · Ablauf: Code vor Test.
 | Vier Tests fehlten für `https`, fehlendes Token, Stichproben im Prompt und `https` ohne Token | Mutanten überlebten | vier Zusicherungen ergänzt, danach 5/5 getötet |
 | `SINN_DRAFT_URL` mit Pfad `/v1` ergab `/v1/v1/chat/completions` | Test rot | R32 meint Basisadresse; Test verwendet die Basis ohne `/v1` |
 
+## Echter Lauf gegen llama-swap (2026-12-31)
+
+Angelegt mit `scripts/st6_testdaten.py` in `~/.hermes/cache/scratch/ontologygate_st6.sqlite`
+(Tabellen `konten`, `buchungen`, `kunden`). Endpunkt `http://127.0.0.1:8080`, `SINN_TERMS_DIR`
+`~/.hermes/cache/scratch/terms_st6`.
+
+| Modell | Lauf | Ergebnis |
+|---|---|---|
+| `qwen2.5-7b-instruct` | erster Prompt | 3 Einträge, nur Zahlenspalten, `id` numerisch (`"1"`) |
+| `deepseek-v4-pro-qwen3.5-9b` | erster Prompt | 6 Einträge, sprachlich gut, aber auch Textspalten, `id` numerisch |
+| `bienenelfe-mini` | erster Prompt | 1 Eintrag, `begriff: '4210.55'`, unbrauchbar |
+| `Nemotron-3.5-Bolt-E4B` | erster Prompt | 3 Einträge, `begriff: '-120.5'`, beschreibt Spalte statt Bedeutung |
+| `qwen2.5-7b-instruct` | geschärfter Prompt, erster Versuch | **Exitcode 2**: `quelle: saldo` ohne Tabelle, Prüfung R33 greift |
+
+Der Prompt verlangt jetzt: nur Zahlenspalten, `id` in Kleinbuchstaben mit Unterstrich
+(Beispiel `netto_ausgabe`), `quelle` ausdrücklich `tabelle.spalte` (Beispiel `konten.saldo`),
+Begriff höchstens vier Wörter, Definition nennt die Bedeutung, höchstens acht Einträge und
+einer je Spalte.
+
+Letzter Lauf mit `qwen2.5-7b-instruct`, 3 s: `entwuerfe/konto_qwen2.yaml` mit zwei Einträgen
+(`netto_saldo`, `buchungsbetrag`), Quellen `konten.saldo` und `buchungen.betrag`,
+`stand: 2026-12-31`, `certified_*` leer. Die Definition zu `netto_saldo` hat einen
+Grammatikfehler („Die übrige Kontostand“); ein Entwurf ist ein Vorschlag und wird gegengelesen.
+
+Grenzen: Die Qualität der Vorschläge ist nur an einer kleinen Datenbank und mit vier Modellen
+gesehen; welches Modell `SINN_DRAFT_MODEL` ist, wählt der Betreiber (`qwen2.5-7b-instruct`
+war am nächsten an der Vorgabe).
+
 ## Grenzen
 
-- **Kein echter Modelllauf:** Alle Tests sprechen über `httpx.MockTransport` mit einem Ersatz. Ein Lauf gegen ein echtes lokales Modell (llama-swap) ist nicht belegt, weil kein Endpunkt gesetzt war und ohne deine Freigabe kein Modellaufruf gestartet wird.
-- **`verify_realrun.py` hat keine ST6-Stufe**, aus demselben Grund.
+- Ersatzlauf in den Tests: Alle Tests sprechen über `httpx.MockTransport`; der echte Lauf ist oben getrennt belegt.
+- **`verify_realrun.py` hat keine ST6-Stufe**; der echte Lauf ist oben im Text festgehalten, nicht im Skript.
 - Die Qualität der vom Modell vorgeschlagenen Definitionen ist nicht gemessen; geprüft ist nur die Form und die Herkunft der Quelle.
 - Der Prompt enthält Zahlstichproben der ersten fünf nicht-leeren Zeilen; bei sensiblen Zahlen in der Datenbank ist das eine Datenfreigabe an den Endpunkt (RIS10).
